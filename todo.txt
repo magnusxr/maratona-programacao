@@ -1,0 +1,61 @@
+1. CADASTRO DE UMA EQUIPE
+    - Entradas:
+        - Nome da equipe
+        - Instituição de origem
+        - Nome completo dos 3 alunos
+    - Restrições:
+        - Nomes são exclusivos
+    - Restrições:
+        - Nomes de equipes e de instituições devem possuir no máximo 50 caracteres;
+        - Nomes de pessoas devem sempre conter apenas letras maiúsculas e minúsculas, espaços, hífens, e/ou apóstrofos
+          e possuir ao menos 5 caracteres incluindo um espaço (isto é, ao menos um nome e um sobrenome), e no máximo 100 caracteres;
+        - Máximo de 5000 equipes;
+
+2. BUSCA POR INSTITUIÇÃO
+    - Entrada:
+        - Usuário fornece nome de instituição de origem;
+    - Saída:
+        - Lista de todas as equipes desta instituição
+        - Ordenada em ordem alfabética
+        - Apresentadas com o nome de cada integrante
+
+3. GERÊNCIA DA COMPETIÇÃO
+    3.1. DESEMPENHO DAS EQUIPES
+        - 14 questões, ordenadas e identificadas por uma letra entre A e N;
+        - O sistema deve manter quantas submissões a equipe fez para aquele problema,
+        se já conseguiu resolver, e o tempo em minutos;
+        - Um problema só é considerado resolvido por uma equipe quando uma submissão
+        dessa equipe para esse problema tem o código aceito pelo judge;
+    
+    3.2. SUBMISSÕES
+        - Usuário pode registrar uma submissão de código por uma equipe;
+        - Informações para submeter:
+            - Nome da equipe;
+            - Questão a ser resolvida, identificada pela letra;
+            - Tempo em minutos;
+            - Avaliação do judge;
+        - Veredito do judge:
+            - Sigla de até 3 caracteres, obrigatoriamente uma dessas: AC, PE, MLE, TLE, WA;
+            - AC & PE = código foi aceito pelo judge;
+            - MLE, TLE, WA = código não resolveu o problema;
+        - O sistema não precisa armazenar a lista de submissões de cada equipe,
+          mas ao registrar uma submissão, ele deve atualizar o desempenho da equipe correspondente em função do veredito do judge;
+        - O sistema deve desprezar qualquer submissão feita por uma equipe para um problema que ela já resolveu;
+
+    3.3. PLACAR
+        - O sistema deve imprimir, qunado solicitado, o placar atual, com as equipes ordenadas por colocação;
+        - A pontuação da equipe é dada pela quantidade de problemas que ela resolveu, com a classificação em ordem decrescente
+          (quanto mais problemas resolvidos, melhor a colocação);
+        - Em caso de empate, o único critério de desempate é o tempo total (quanto menor o tempo total, melhor a colocação);
+        - O tempo total recebe uma punição de 5 minutos para cada submissão rejeitada, considerando apenas os problemas resolvidos;
+        - O placar deve ser apresentado como uma tabela, indicando, para cada equipe, o seu status nos 14 problemas:
+            - um caracter "A" indica um problema resolvido;
+            - um caracter "X" indica um problema não resolvido com ao menos uma submissão rejeitada;
+            - um caracter "-" indica um problema sem nenhuma submissão dessa equipe;
+
+4. MENU
+    - O sistema deve apresentar um menu para o usuário poder realizar as operações descritas anteriormente:
+        - Cadastro da equipe;
+        - Busca por instituição;
+        - Registro de submissão;
+        - Apresentação do placar;
