@@ -38,13 +38,17 @@ struct Equipe {
 };
 
 /* Função para ler o nome e tirar o '\n' do final da string
-   strcspn: encontra a posição do caractere indicado, no caso '\n', substitui por '\0' */
+   Como queremos ler uma string, não podemos usar scanf por ele ler até o primeiro whitespace e o trabalho exige nome completo. Então, usamos fgets que lê até o final da entrada incluindo o '\n', e usamos strcspn pra encontrar o índice do caractere indicado, no caso '\n', e substituí-lo por '\0' */
 void leituraNome(char nome[], int tamanho) {
     fgets(nome, tamanho, stdin);
     nome[strcspn(nome, "\n")] = '\0';
 }
 
-// Função para exibir o menu e retornar a opção escolhida pelo usuário
+/* Função para exibir o menu e retornar a opção escolhida pelo usuário
+   Usamos scanf na primeira iteração, mas quando dávamos enter pra escolher a opção do menu, o enter('\n') ficava no buffer e automaticamente pulava a parte de digitar o nome da equipe na hora de cadastrar.
+   Pra remediar isso, optamos pelo fgets. Usamos uma variável temporária pra armazenar a entrada como string com espaço suficiente só pra ter certeza que não daria overflow, e usamos sizeof(temp) pra ter o tamanho exato da string + \n. Depois, usamos strtol pra converter pra inteiro.
+   A escolha de usar strtol ao invés de atoi (que é o que foi mostrado no slide da disciplina e é "mais simples") se dá pela necessidade de validação das entradas. atoi causa comportamento indefinido no caso de overflow. Se o usuário digitar uma letra ou 0, por exemplo, atoi retorna 0, então não conseguimos diferenciar o que o usuário digitou.
+*/
 int Menu() {
     char temp[10];
     int opcao;
@@ -56,11 +60,15 @@ int Menu() {
     printf("5. Sair\n");                              // Caso escolha 5, o programa será encerrado
     printf("Escolha uma opcao: ");
     fgets(temp, sizeof(temp), stdin);                 // Lê a opção escolhida pelo usuário
-    opcao = strtol(temp, NULL, 10);                   // Converte a opção para inteiro
+    opcao = strtol(temp, NULL, 10);                   // Converte a opção para long
     return opcao;
 }
 
-// Função para cadastrar uma equipe
+/* Função para cadastrar uma equipe
+   Passamos "int *qtd_equipes" como parâmetro com * porque, dessa forma, alteramos o valor da variável qtd_equipes da main. Se passássemos "int qtd_equipes" sem o *, estaríamos mudando o valor da variável somente dentro da função. Quando a função terminasse, a cópia da variável sumiria e a variável da main continuaria zerada.
+   Então, quando incrementamos com "(*qtd_equipes)++", estamos alterando o valor da variável guardada no endereço de qtd_equipes. Se fosse "*(qtd_equipes)++", estaríamos alternando o endereço da memória ao invés do conteúdo.
+   Dentro da função, "equipes[*qtd_equipes].X" altera o conteúdo do endereço qtd_equipes no próximo índice livre.
+*/
 void cadastroEquipe(struct Equipe equipes[], int *qtd_equipes) {
     printf("\n===== CADASTRO DE EQUIPE =====\n");
     printf("Digite o nome da equipe: ");
@@ -78,6 +86,7 @@ void cadastroEquipe(struct Equipe equipes[], int *qtd_equipes) {
 }
 
 // Função para buscar equipes por instituição
+// TODO: ordenação por ordem alfabética
 void buscaInstituicao(struct Equipe equipes[], int qtd_equipes) {
     printf("\n===== BUSCA POR INSTITUICAO =====\n");
     if (qtd_equipes == 0) {
