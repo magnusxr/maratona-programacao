@@ -2,7 +2,8 @@
 #include <string.h>
 #include <stdbool.h>
 #include <stdlib.h>
-#define MAX_EQUIPES 5001
+#include <ctype.h>
+#define MAX_EQUIPES 5000
 #define MAX_INTEGRANTES 3
 #define TAM_NOME 101
 #define TAM_NOME_EQUIPE 51
@@ -21,12 +22,12 @@ struct Desempenho {
     bool questoes_resolvidas[NUM_QUESTOES];           // Indica se a questão foi resolvida (true) ou não (false)
 };
 
-// Struct para armazenar informações sobre uma submissão
+// Struct para agrupar informações sobre uma submissão
 struct Submissao {
     char nome_equipe[TAM_NOME_EQUIPE];
-    char questao_resolvida;
+    char questao;
     int tempo_submissao;                              // Tempo em minutos da submissão
-    char resultado_submissao;                         // AC ou PE = ACEITO; MLE, TLE, WA = REJEITADO
+    char resultado_submissao[4];                         // AC ou PE = ACEITO; MLE, TLE, WA = REJEITADO
 };
 
 // Struct para armazenar informações sobre uma equipe
@@ -39,10 +40,98 @@ struct Equipe {
 
 /* Função para ler o nome e tirar o '\n' do final da string
    Como queremos ler uma string, não podemos usar scanf por ele ler até o primeiro whitespace e o trabalho exige nome completo. Então, usamos fgets que lê até o final da entrada incluindo o '\n', e usamos strcspn pra encontrar o índice do caractere indicado, no caso '\n', e substituí-lo por '\0' */
-void leituraNome(char nome[], int tamanho) {
+void tirarNewLine(char nome[], int tamanho) {
     fgets(nome, tamanho, stdin);
     nome[strcspn(nome, "\n")] = '\0';
 }
+
+// Função para converter uma string para letras maiúsculas
+void caixaAlta(char nome_origem[], char nome_alterado[]) {
+    int tam = strlen(nome_origem) + 1;  // +1 para incluir o caractere nulo '\0'
+
+    for (int i = 0; i < tam; i++) {
+        nome_alterado[i] = toupper(nome_origem[i]);
+    }
+}
+
+/* Algoritmo de busca pra validar se a equipe já existe
+   Busca no array de equipes pegando o valor de qtd_equipes e o nome da equipe que o usuário digitou. Colocamos tudo em maiúsculo para igualar em situações de maiúsculas e minúsculas. Caso a comparação seja igual a 0, significa que a equipe já existe. Caso contrário, retorna -1, ou seja, não existe. */
+int buscaEquipe(struct Equipe equipes[], int qtd_equipes, char nome_buscado[]) {
+    char buscado_alta[TAM_NOME_EQUIPE];
+    char atual_alta[TAM_NOME_EQUIPE];
+
+    caixaAlta(nome_buscado, buscado_alta);
+
+    for (int i = 0; i < qtd_equipes; i++) {
+        caixaAlta(equipes[i].nome_equipe, atual_alta);
+        if (strcmp(atual_alta, buscado_alta) == 0) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+// Função pra validar o nome da equipe e checar se já existe
+void validaNomeEquipe(struct Equipe equipes[], char nome_equipe[], int qtd_equipes) {
+    while (1) {
+        tirarNewLine(nome_equipe, TAM_NOME_EQUIPE);
+
+        if (strlen(nome_equipe) < 3 || strlen(nome_equipe) > TAM_NOME_EQUIPE - 1) {
+            printf("Nome da equipe deve ter entre 3 e %d caracteres. Digite novamente: ", TAM_NOME_EQUIPE - 1);
+            continue;
+        }
+        if (buscaEquipe(equipes, qtd_equipes, nome_equipe) != -1) {
+            printf("Equipe ja cadastrada. Digite outro nome: ");
+            continue;
+        }
+
+        break; // Nome válido e único
+    }
+}
+
+
+// Função pra validar o nome dos integrantes
+bool validaNomePessoa(char nome[]) {
+    int tam = strlen(nome);
+    bool tem_espaco = false;                        // Assumimos que não tem espaço no nome inicialmente, ou seja, nome e sobrenome separados
+
+    if (tam < 5 || tam > TAM_NOME - 1) {            // Verifica se o tamanho do nome está dentro do limite
+        return false;
+    }
+    if (nome[0] == ' ' || nome[tam - 1] == ' ') {   // Verifica se o nome começa ou termina com espaço
+        return false;                           
+    }
+
+    for (int i = 0; i < tam; i++) {
+        char c = nome[i];
+        if (c == ' ') {
+            tem_espaco = true;
+        }
+        else if (!isalpha(c) && c != '-' && c != '\'') {  // Verifica se o caractere não é uma letra, hífen ou apóstrofo
+            return false;
+        }
+    }
+
+    return tem_espaco;
+}
+
+// Função pra ler e validar os nomes dos integrantes
+void lerNomePessoa(int numero, char nome[]) {
+    while (1) {
+        printf("Digite o nome do integrante %d: ", numero);
+        tirarNewLine(nome, TAM_NOME);
+
+        if (validaNomePessoa(nome)) {
+            return;
+        }
+
+        else {
+            printf("Nome invalido. Insira nome e sobrenome (de 5 a %d caracteres)\n", TAM_NOME - 1);
+            printf("contendo apenas letras, espacos, hifens e apostrofos.\n");
+        }
+    }
+}
+
 
 /* Função para exibir o menu e retornar a opção escolhida pelo usuário
    Usamos scanf na primeira iteração, mas quando dávamos enter pra escolher a opção do menu, o enter('\n') ficava no buffer e automaticamente pulava a parte de digitar o nome da equipe na hora de cadastrar.
@@ -52,6 +141,7 @@ void leituraNome(char nome[], int tamanho) {
 int Menu() {
     char temp[10];
     int opcao;
+
     printf("===== MENU =====\n");                     // Cada número representa uma opção do menu
     printf("1. Cadastro de equipe\n");
     printf("2. Busca por instituicao\n");
@@ -71,42 +161,107 @@ int Menu() {
 */
 void cadastroEquipe(struct Equipe equipes[], int *qtd_equipes) {
     printf("\n===== CADASTRO DE EQUIPE =====\n");
+
     printf("Digite o nome da equipe: ");
-    leituraNome(equipes[*qtd_equipes].nome_equipe, sizeof(equipes[*qtd_equipes].nome_equipe));
+    validaNomeEquipe(equipes, equipes[*qtd_equipes].nome_equipe, *qtd_equipes);
+
     printf("Digite o nome da instituicao: ");
-    leituraNome(equipes[*qtd_equipes].instituicao, sizeof(equipes[*qtd_equipes].instituicao));
-    printf("Digite o nome do integrante 1: ");
-    leituraNome(equipes[*qtd_equipes].integrantes[0].nome, sizeof(equipes[*qtd_equipes].integrantes[0].nome));
-    printf("Digite o nome do integrante 2: ");
-    leituraNome(equipes[*qtd_equipes].integrantes[1].nome, sizeof(equipes[*qtd_equipes].integrantes[1].nome));
-    printf("Digite o nome do integrante 3: ");
-    leituraNome(equipes[*qtd_equipes].integrantes[2].nome, sizeof(equipes[*qtd_equipes].integrantes[2].nome));
+    tirarNewLine(equipes[*qtd_equipes].instituicao, sizeof(equipes[*qtd_equipes].instituicao));
+    
+    for (int i = 0; i < MAX_INTEGRANTES; i++) {       // Loop dedicado para cadastrar os integrantes
+        lerNomePessoa(i + 1, equipes[*qtd_equipes].integrantes[i].nome);
+    }
 
     (*qtd_equipes)++;                                 // Incrementa o contador de equipes cadastradas
 }
 
 // Função para buscar equipes por instituição
-// TODO: ordenação por ordem alfabética
+// TODO: tem algo de errado. quando busco alguma instituição que existe, ele cai no if encontradas == 0
 void buscaInstituicao(struct Equipe equipes[], int qtd_equipes) {
-    printf("\n===== BUSCA POR INSTITUICAO =====\n");
-    if (qtd_equipes == 0) {
-        printf("Nenhuma equipe cadastrada.\n");
-        printf("\n");
-    }
-    else {
-        printf("Digite o nome da instituicao: ");
-        leituraNome(equipes[qtd_equipes].instituicao, sizeof(equipes[qtd_equipes].instituicao));
+    char busca[TAM_INSTITUICAO];
+    char busca_alta[TAM_INSTITUICAO];
+    char atual_alta[TAM_INSTITUICAO];
+    char nome_j[TAM_NOME_EQUIPE];
+    char nome_menor[TAM_NOME_EQUIPE];
+    int indices[TAM_NOME_EQUIPE];
+    int encontradas = 0;
+    int i, j, menor, aux;
 
-        for (int i = 0; i < qtd_equipes; i++) {
-            if (strcmp(equipes[i].instituicao, equipes[qtd_equipes].instituicao) == 0) {
-                printf("Equipes de %s:\n", equipes[i].instituicao);
-                printf("  - %s\n", equipes[i].nome_equipe);
-                printf("    Integrantes: %s, %s, %s\n", equipes[i].integrantes[0].nome, equipes[i].integrantes[1].nome, equipes[i].integrantes[2].nome);
-                printf("\n");
-            }
+    printf("\n===== BUSCA POR INSTITUICAO =====\n");
+
+    if (qtd_equipes == 0) {
+        printf("Nenhuma equipe cadastrada.\n\n");
+    }
+
+    printf("Digite o nome da instituicao: ");
+    tirarNewLine(busca, TAM_INSTITUICAO);
+
+    /* Coloca todas as instituições em letra maiúscula pra agrupar todas as equipes (unirio = UNIRIO = Unirio)
+      A cada volta que o loop faz, a instituição da equipe i é copiada em letra maiúscula e comparada com a instituição buscada (por exemplo, UNIRIO). */
+    for (i = 0; i < qtd_equipes; i++) {
+        caixaAlta(equipes[i].instituicao, atual_alta);
+
+        /* Quando a comparação dá igual, o índice i é guardado na posição 'encontradas' do array indices.
+          Por exemplo, o resultado poderia dar 'indices = [0, 2, 3], indicando que as equipes dos índices 0, 2 e 3 são da mesma equipe. */
+        if (strcmp(atual_alta, busca_alta) == 0) {
+            indices[encontradas] = i;
+            encontradas++;
         }
     }
-};
+
+    /* Caso 'encontradas' não seja incrementada no loop anterior, ou seja, a comparação não deu igual em momento algum,
+       indica que a instituição buscada não existe. */
+    if (encontradas == 0) {
+        printf("Instituicao nao encontrada.\n\n");
+        return;
+    }
+
+    /* Selection sort pra ordenar os índices pelo nome das equipes em ordem alfabética.
+       Pra cada posição i, procuramos entre as equipes que sobraram de uma mesma instituição pela de menor nome pra trazê-la pra posição i. */
+    for (i = 0; i < encontradas - 1; i++) {
+        menor = i;
+
+        /* Loop interno compara as posições seguintes (i + 1) com a menor atual. */
+        for (j = i + 1; j < encontradas; j++) {
+            caixaAlta(equipes[indices[j]].nome_equipe, nome_j);
+            caixaAlta(equipes[indices[menor]].nome_equipe, nome_menor);
+            if (strcmp(nome_j, nome_menor) < 0) {
+                menor = j;
+            }
+        }
+
+        /* Quando 'menor' =! i (0), trocamos as posições e, finalmente, colocamos a "menor" letra em primeiro seguindo ASCII. */
+        if (menor != i) {
+            aux = indices[i];
+            indices[i] = indices[menor];
+            indices[menor] = aux;
+        }
+    }
+
+    // Imprimir equipes em ordem alfabética + nomes dos integrantes
+    printf("\nEquipes de %s:\n", busca);
+    for (i = 0; i < encontradas; i++) {
+        struct Equipe e = equipes[indices[i]];
+        printf("  - %s\n", e.nome_equipe);
+        printf("    Integrantes: %s, %s, %s\n", e.integrantes[0].nome, e.integrantes[1].nome, e.integrantes[2].nome);
+    }
+
+    printf("\n");
+}
+
+// Função para registrar uma submissão
+// TODO: FAZER DIREITO
+void registroSubmissao(struct Submissao submissao) {
+    printf("\n===== REGISTRO DE SUBMISSAO =====\n");
+    printf("Digite o nome da equipe: ");
+    tirarNewLine(submissao.nome_equipe, sizeof(submissao.nome_equipe));
+    printf("Digite a questao a ser submetida (A-N): ");
+    tirarNewLine(&submissao.questao, sizeof(submissao.questao));
+    printf("Digite o tempo da submissao (em minutos): ");
+    scanf("%d", &submissao.tempo_submissao);
+    printf("Digite o resultado da submissao (AC, PE, MLE, TLE, WA): ");
+    tirarNewLine(submissao.resultado_submissao, sizeof(submissao.resultado_submissao));
+}
 
 int main() {
     int qtd_equipes = 0;                              // Contador de equipes cadastradas
