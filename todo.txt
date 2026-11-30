@@ -1,4 +1,4 @@
-1. CADASTRO DE UMA EQUIPE
+1. CADASTRO DE UMA EQUIPE OK!!!
     - Entradas:
         - Nome da equipe
         - Instituição de origem
@@ -11,7 +11,7 @@
           e possuir ao menos 5 caracteres incluindo um espaço (isto é, ao menos um nome e um sobrenome), e no máximo 100 caracteres;
         - Máximo de 5000 equipes;
 
-2. BUSCA POR INSTITUIÇÃO
+2. BUSCA POR INSTITUIÇÃO OK!!!
     - Entrada:
         - Usuário fornece nome de instituição de origem;
     - Saída:
@@ -20,14 +20,14 @@
         - Apresentadas com o nome de cada integrante
 
 3. GERÊNCIA DA COMPETIÇÃO
-    3.1. DESEMPENHO DAS EQUIPES
+    3.1. DESEMPENHO DAS EQUIPES OK!!!
         - 14 questões, ordenadas e identificadas por uma letra entre A e N;
         - O sistema deve manter quantas submissões a equipe fez para aquele problema,
         se já conseguiu resolver, e o tempo em minutos;
         - Um problema só é considerado resolvido por uma equipe quando uma submissão
         dessa equipe para esse problema tem o código aceito pelo judge;
     
-    3.2. SUBMISSÕES
+    3.2. SUBMISSÕES OK!!!
         - Usuário pode registrar uma submissão de código por uma equipe;
         - Informações para submeter:
             - Nome da equipe;
@@ -55,7 +55,7 @@
 
 4. MENU
     - O sistema deve apresentar um menu para o usuário poder realizar as operações descritas anteriormente:
-        - Cadastro da equipe;
-        - Busca por instituição;
-        - Registro de submissão;
+        - Cadastro da equipe; OK!!!
+        - Busca por instituição; OK!!!
+        - Registro de submissão; OK!!!
         - Apresentação do placar;
