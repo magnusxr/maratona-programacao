@@ -42,7 +42,7 @@
           mas ao registrar uma submissão, ele deve atualizar o desempenho da equipe correspondente em função do veredito do judge;
         - O sistema deve desprezar qualquer submissão feita por uma equipe para um problema que ela já resolveu;
 
-    3.3. PLACAR
+    3.3. PLACAR OK!!!
         - O sistema deve imprimir, qunado solicitado, o placar atual, com as equipes ordenadas por colocação;
         - A pontuação da equipe é dada pela quantidade de problemas que ela resolveu, com a classificação em ordem decrescente
           (quanto mais problemas resolvidos, melhor a colocação);
@@ -58,4 +58,4 @@
         - Cadastro da equipe; OK!!!
         - Busca por instituição; OK!!!
         - Registro de submissão; OK!!!
-        - Apresentação do placar;
+        - Apresentação do placar; OK!!!
